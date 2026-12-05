@@ -85,6 +85,20 @@ sealed interface PracticeState {
         /** The sentences [current] is made of; more than one in a chain. */
         val lines: List<Sentence> = listOf(current),
     ) : PracticeState
+
+    /**
+     * The whole file playing once through, with the line being heard shown: a last check of whether all of it is
+     * understood now. [lines] is the source's timeline, [index] the line heard last.
+     */
+    data class Whole(
+        val lines: List<Sentence>,
+        val index: Int,
+        val showText: Boolean,
+        /** The words of the line at [index]. */
+        val words: SentenceWords = SentenceWords(),
+    ) : PracticeState {
+        val current: Sentence get() = lines[index]
+    }
 }
 
 /**
@@ -119,8 +133,8 @@ class PracticeController @Inject constructor(
         override fun pause() = player.pause()
         override fun seekToNext() = onNext()
         override fun seekToNextMediaItem() = onNext()
-        override fun seekToPrevious() = player.restart()
-        override fun seekToPreviousMediaItem() = player.restart()
+        override fun seekToPrevious() = onPrevious()
+        override fun seekToPreviousMediaItem() = onPrevious()
     }
 
     private val _state = MutableStateFlow<PracticeState>(PracticeState.Loading)
@@ -270,7 +284,7 @@ class PracticeController @Inject constructor(
                 // Playback that stands still when it should go gets restarted (a stalled audio output, a lost hand-over).
                 player.watchdog()
                 val running = player.isRunning
-                if (running && _state.value is PracticeState.Ready) {
+                if (running && (_state.value is PracticeState.Ready || _state.value is PracticeState.Whole)) {
                     recorder.addTime(language.value.code, statsKind(), if (player.isInClip) dt else 0, dt)
                 }
                 // Written to the database every 15 seconds and when playback stops.
@@ -306,6 +320,7 @@ class PracticeController @Inject constructor(
                 player.stop()
                 // Another source or new data: the old sentences can't be stepped back to.
                 history.clear()
+                beforeWhole = null
                 _canUndo.value = false
                 _state.value = PracticeState.Loading
                 show(fetch(afterId = null), autoPlay = wasPlaying)
@@ -324,7 +339,97 @@ class PracticeController @Inject constructor(
 
     fun skip() = advance(clear = false) { }
 
-    fun toggleText() = _state.update { if (it is PracticeState.Ready) it.copy(showText = !it.showText) else it }
+    fun toggleText() = _state.update {
+        when (it) {
+            is PracticeState.Ready -> it.copy(showText = !it.showText)
+            is PracticeState.Whole -> it.copy(showText = !it.showText)
+            else -> it
+        }
+    }
+
+    /** The lines that were practiced when the whole file started, to come back to; null when there were none. */
+    private var beforeWhole: List<Sentence>? = null
+    private var wholeJob: Job? = null
+
+    /**
+     * Plays the source's whole file once through from the start, showing each line as it's heard. Works also when
+     * every sentence is done for now ([PracticeState.Message]).
+     */
+    fun playWhole() {
+        scope.launch {
+            lock.withLock {
+                if (!source.value.supportsChain || _state.value is PracticeState.Whole) return@withLock
+                val lines = try {
+                    repository.timeline().orEmpty().filter { it.clip != null }
+                } catch (e: Exception) {
+                    emptyList()
+                }
+                if (lines.isEmpty()) return@withLock
+                timeline = lines
+                beforeWhole = (_state.value as? PracticeState.Ready)?.lines
+                _state.value = PracticeState.Whole(lines, 0, showText = true)
+                // The speed set by hand, not the pattern's.
+                _playingSpeed.value = _speed.value
+                player.speed = _speed.value
+                player.loadWhole(lines.first().audio, 0, autoPlay = true, lines.first().audioLanguage)
+                updateWords(lines.first())
+                followWhole()
+            }
+        }
+    }
+
+    /** Keeps [PracticeState.Whole.index] on the line being heard: the last one that has started. */
+    private fun followWhole() {
+        wholeJob?.cancel()
+        wholeJob = scope.launch {
+            while (true) {
+                val whole = _state.value as? PracticeState.Whole ?: break
+                val at = player.positionMs
+                val i = whole.lines.indexOfLast { (it.clip?.first ?: Long.MAX_VALUE) <= at }.coerceAtLeast(0)
+                if (i != whole.index) {
+                    _state.update { if (it is PracticeState.Whole) it.copy(index = i, words = SentenceWords()) else it }
+                    updateWords(whole.lines[i])
+                }
+                delay(200)
+            }
+        }
+    }
+
+    /** Goes [by] lines on (negative: back) in the whole file; back from the middle of a line starts that line over. */
+    fun stepWhole(by: Int) {
+        val whole = _state.value as? PracticeState.Whole ?: return
+        // From where playback is (a seek just asked for counts), so quick taps go a line each.
+        val at = player.positionMs
+        val index = whole.lines.indexOfLast { (it.clip?.first ?: Long.MAX_VALUE) <= at }.coerceAtLeast(0)
+        val start = whole.lines[index].clip?.first ?: 0L
+        val target = if (by < 0 && at - start > RESTART_LINE_MS) index else index + by
+        val line = whole.lines.getOrNull(target.coerceIn(0, whole.lines.lastIndex)) ?: return
+        player.seekTo(line.clip?.first ?: 0L)
+    }
+
+    /** Leaves the whole file for the lines practiced before it, or the first sentence due when there were none. */
+    fun exitWhole() {
+        scope.launch {
+            lock.withLock {
+                if (_state.value !is PracticeState.Whole) return@withLock
+                wholeJob?.cancel()
+                val back = beforeWhole
+                beforeWhole = null
+                val wasPlaying = player.isPlaying.value
+                player.stop()
+                if (back != null) {
+                    timeline = repository.timeline().orEmpty()
+                    chainStart = timeline.indexOfFirst { it.id == back.first().id }
+                    chainEnd = if (chainStart < 0) chainStart else chainStart + back.size - 1
+                    _state.value = PracticeState.Loading
+                    showLines(back, autoPlay = wasPlaying, keepText = false)
+                } else {
+                    _state.value = PracticeState.Loading
+                    show(fetch(afterId = null), autoPlay = wasPlaying)
+                }
+            }
+        }
+    }
 
     fun togglePlay() = player.toggle()
 
@@ -472,8 +577,14 @@ class PracticeController @Inject constructor(
 
     /** "Next": skip, or Crystal Clear when it comes from the headset (its double tap) and that's the setting. */
     private fun onNext() {
+        if (_state.value is PracticeState.Whole) return stepWhole(1)
         val fromHeadset = SystemClock.uptimeMillis() - headsetPressAt < HEADSET_WINDOW_MS
         if (fromHeadset && _headsetDoubleTapClear.value) crystalClear() else skip()
+    }
+
+    /** "Previous": the sentence again from its start; in the whole file, the line before (or this one over). */
+    private fun onPrevious() {
+        if (_state.value is PracticeState.Whole) stepWhole(-1) else player.restart()
     }
 
     private val _sleepAt = MutableStateFlow<Long?>(null)
@@ -561,8 +672,11 @@ class PracticeController @Inject constructor(
     fun markWord(word: String, ignored: Boolean?) {
         scope.launch {
             repository.setWord(word, ignored)
-            val ready = _state.value as? PracticeState.Ready ?: return@launch
-            updateWords(ready.current)
+            when (val s = _state.value) {
+                is PracticeState.Ready -> updateWords(s.current)
+                is PracticeState.Whole -> updateWords(s.current)
+                else -> {}
+            }
         }
     }
 
@@ -604,7 +718,8 @@ class PracticeController @Inject constructor(
      * hand in [speed] stays as it is, and comes back when the pattern is turned off.
      */
     private fun applyPlayingSpeed(play: Int = player.repeats.value, betweenPlays: Boolean = false) {
-        val speed = if (_patternOn.value) _playPattern.value.speedFor(play) else _speed.value
+        // The whole file plays at the speed set by hand: the pattern is for repeating a sentence.
+        val speed = if (_patternOn.value && !player.wholeFile) _playPattern.value.speedFor(play) else _speed.value
         _playingSpeed.value = speed
         // Not set again when it is the same: changing the speed also redoes the pause between plays.
         if (betweenPlays) player.setSpeedForNextPlay(speed) else if (player.speed != speed) player.speed = speed
@@ -712,12 +827,21 @@ class PracticeController @Inject constructor(
 
     private suspend fun updateWords(sentence: Sentence) {
         val words = runCatching { repository.wordsIn(displayedText(sentence, language.value)) }.getOrDefault(SentenceWords())
-        _state.update { if (it is PracticeState.Ready && it.current.id == sentence.id) it.copy(words = words) else it }
+        _state.update {
+            when {
+                it is PracticeState.Ready && it.current.id == sentence.id -> it.copy(words = words)
+                it is PracticeState.Whole && it.current.id == sentence.id -> it.copy(words = words)
+                else -> it
+            }
+        }
     }
 
     private companion object {
         const val MAX_UNDO = 50
         const val MAX_OFFSET_MS = 120_000L
+
+        // "Back" this far into a line of the whole file starts it over; sooner, it goes to the line before.
+        const val RESTART_LINE_MS = 2_000L
 
         // A headset's "next" reaches the player right after its press arrives; this leaves room to spare.
         const val HEADSET_WINDOW_MS = 1000L

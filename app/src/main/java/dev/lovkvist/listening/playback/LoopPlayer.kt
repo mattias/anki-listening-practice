@@ -79,7 +79,14 @@ class LoopPlayer(private val context: Context) {
     val isRunning: Boolean get() = player.isPlaying
 
     /** The audio of the clip itself is what plays (not the silence between plays). */
-    val isInClip: Boolean get() = player.isPlaying && player.currentMediaItem?.mediaId == CLIP
+    val isInClip: Boolean get() = player.isPlaying && player.currentMediaItem?.mediaId.let { it == CLIP || it == WHOLE }
+
+    /** A whole file is loaded ([loadWhole]): it plays once through, with no pause, repeats or play limit. */
+    var wholeFile = false
+        private set
+
+    /** Where in the whole file ([loadWhole]) playback is, in ms. */
+    val positionMs: Long get() = player.currentPosition
 
     private var speedValue = 1f
     /** A speed to start using when the next play starts (see [setSpeedForNextPlay]). */
@@ -139,6 +146,11 @@ class LoopPlayer(private val context: Context) {
                 _isPlaying.value = playWhenReady
             }
 
+            override fun onPlaybackStateChanged(state: Int) {
+                // A whole file played to its end: stop there, showing play to start it over.
+                if (state == Player.STATE_ENDED && wholeFile) player.pause()
+            }
+
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 when (mediaItem?.mediaId) {
                     GAP -> onClipEnded()
@@ -170,6 +182,7 @@ class LoopPlayer(private val context: Context) {
         val next = item.build()
         silence = silenceFor(uri)
         this.clip = next
+        wholeFile = false
         pendingSpeed = null
         clipLengthMs = clip?.let { it.last - it.first } ?: 0L
         _repeats.value = 0
@@ -192,9 +205,39 @@ class LoopPlayer(private val context: Context) {
         if (autoPlay) play() else pause()
     }
 
+    /**
+     * Loads all of [uri] to play once through from [startMs], with no pause, repeats or play limit: for hearing a
+     * whole video or song after practicing its sentences.
+     */
+    fun loadWhole(uri: Uri, startMs: Long, autoPlay: Boolean, audioLanguage: String? = null) {
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setPreferredAudioLanguage(audioLanguage)
+            .build()
+        val item = MediaItem.Builder().setUri(uri).setMediaId(WHOLE).setMediaMetadata(metadata).build()
+        clip = item
+        wholeFile = true
+        advancing = false
+        pendingSpeed = null
+        clipLengthMs = 0L
+        _repeats.value = 0
+        player.setMediaItem(item, startMs)
+        player.repeatMode = Player.REPEAT_MODE_OFF
+        player.playbackParameters = PlaybackParameters(speedValue)
+        player.prepare()
+        if (autoPlay) play() else pause()
+    }
+
+    /** Goes to [ms] in the whole file ([loadWhole]). */
+    fun seekTo(ms: Long) {
+        if (wholeFile) player.seekTo(0, ms.coerceAtLeast(0))
+    }
+
     fun play() {
         pausedForCall = false
-        if (player.playbackState == Player.STATE_ENDED) {
+        if (player.playbackState == Player.STATE_ENDED && wholeFile) {
+            // Played to the end: from the start again.
+            player.seekTo(0, 0)
+        } else if (player.playbackState == Player.STATE_ENDED) {
             // The silence held for a next sentence that never came: loop this one again.
             advancing = false
             player.repeatMode = Player.REPEAT_MODE_ALL
@@ -226,7 +269,9 @@ class LoopPlayer(private val context: Context) {
             return false
         }
         val state = player.playbackState
-        val key = "$state/${player.currentMediaItemIndex}/${player.currentPosition}/${_repeats.value}"
+        // A whole file that played to its end is done, not stuck.
+        if (wholeFile && state == Player.STATE_ENDED) return false
+        val key ="$state/${player.currentMediaItemIndex}/${player.currentPosition}/${_repeats.value}"
         if (key != watchKey) {
             watchKey = key
             watchTicks = 0
@@ -247,6 +292,16 @@ class LoopPlayer(private val context: Context) {
         val current = clip ?: return
         advancing = false
         pendingSpeed = null
+        if (wholeFile) {
+            // A whole file goes on from where it stood.
+            val at = player.currentPosition
+            player.stop()
+            player.setMediaItem(current, at)
+            player.playbackParameters = PlaybackParameters(speedValue)
+            player.prepare()
+            player.play()
+            return
+        }
         player.stop() // also releases the audio output, which is what a stalled one needs
         player.clearMediaItems()
         player.setMediaItems(listOf(current, gap()))
@@ -259,7 +314,7 @@ class LoopPlayer(private val context: Context) {
     /** How far the current play has come, 0 to 1; 1 during the pause after it. */
     fun clipProgress(): Float {
         val item = player.currentMediaItem ?: return 0f
-        if (item.mediaId != CLIP) return 1f
+        if (item.mediaId != CLIP && item.mediaId != WHOLE) return 1f
         val duration = player.duration
         if (duration <= 0) return 0f
         return (player.currentPosition.toFloat() / duration).coerceIn(0f, 1f)
@@ -275,6 +330,7 @@ class LoopPlayer(private val context: Context) {
     fun stop() {
         pause()
         advancing = false
+        wholeFile = false
         clip = null
         player.stop()
         player.clearMediaItems()
@@ -385,6 +441,7 @@ class LoopPlayer(private val context: Context) {
         const val CLIP = "clip"
         const val GAP = "gap"
         const val HOLD = "hold"
+        const val WHOLE = "whole"
         const val MIN_GAP_MS = 20L
         const val HOLD_MS = 10_000L
         const val SILENCE_SECONDS = 60

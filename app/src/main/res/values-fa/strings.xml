@@ -335,4 +335,11 @@
     <string name="add_translation_help">زیرنویس به زبان دیگر که به‌عنوان ترجمهٔ هر خط نشان داده می‌شود.</string>
     <string name="translation_added">ترجمه‌های %1$s به %2$d خط از %3$d خط اضافه شد.</string>
     <string name="translation_no_match">هیچ‌یک از خطوط زیرنویس با خطوط این فایل مطابقت نداشت. بررسی کنید که برای همان ویدیو باشند.</string>
+    <string name="whole_file">کل فایل</string>
+    <string name="whole_file_listen">گوش دادن به کل فایل</string>
+    <string name="whole_file_back">بازگشت به جمله‌ها</string>
+    <string name="whole_line_n_of_m">سطر %1$d از %2$d</string>
+    <string name="whole_previous_line">سطر قبلی</string>
+    <string name="whole_next_line">سطر بعدی</string>
+    <string name="unknown_words_all_help">n+∞ همهٔ جمله‌ها را پخش می‌کند، هر واژه‌ای که داشته باشند.</string>
 </resources>

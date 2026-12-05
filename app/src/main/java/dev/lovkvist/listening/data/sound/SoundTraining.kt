@@ -82,7 +82,7 @@ class SoundTraining @Inject constructor(
                 val vocabulary = client.putVocabulary(s.soundServerUrl, s.soundToken, words)
                 batchId = client.createBatch(
                     s.soundServerUrl, s.soundToken, vocabulary, phenomena, count,
-                    translationLanguage = (s.translation?.code ?: "en"), maxUnknown = s.maxUnknownWords,
+                    translationLanguage = (s.translation?.code ?: "en"), maxUnknown = s.maxUnknownWords.coerceAtMost(SettingsRepository.MAX_UNKNOWN_WORDS),
                 )
                 var added = 0
                 val fetched = HashSet<String>()

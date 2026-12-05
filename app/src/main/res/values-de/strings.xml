@@ -335,4 +335,11 @@
     <string name="add_translation_help">Untertitel in einer anderen Sprache, als Übersetzung jeder Zeile angezeigt.</string>
     <string name="translation_added">%1$s-Übersetzungen zu %2$d von %3$d Zeilen hinzugefügt.</string>
     <string name="translation_no_match">Keine Untertitelzeile passte zu den Zeilen dieser Datei. Prüfe, ob sie zum selben Video gehören.</string>
+    <string name="whole_file">Ganze Datei</string>
+    <string name="whole_file_listen">Die ganze Datei anhören</string>
+    <string name="whole_file_back">Zurück zu den Sätzen</string>
+    <string name="whole_line_n_of_m">Zeile %1$d von %2$d</string>
+    <string name="whole_previous_line">Vorherige Zeile</string>
+    <string name="whole_next_line">Nächste Zeile</string>
+    <string name="unknown_words_all_help">n+∞ spielt alle Sätze, egal welche Wörter sie enthalten.</string>
 </resources>

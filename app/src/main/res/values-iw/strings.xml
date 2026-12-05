@@ -335,4 +335,11 @@
     <string name="add_translation_help">כתוביות בשפה אחרת, המוצגות כתרגום של כל שורה.</string>
     <string name="translation_added">נוספו תרגומים (%1$s) ל-%2$d מתוך %3$d שורות.</string>
     <string name="translation_no_match">אף שורת כתוביות לא התאימה לשורות הקובץ הזה. ודאו שהן שייכות לאותו סרטון.</string>
+    <string name="whole_file">הקובץ כולו</string>
+    <string name="whole_file_listen">האזנה לקובץ כולו</string>
+    <string name="whole_file_back">חזרה למשפטים</string>
+    <string name="whole_line_n_of_m">שורה %1$d מתוך %2$d</string>
+    <string name="whole_previous_line">השורה הקודמת</string>
+    <string name="whole_next_line">השורה הבאה</string>
+    <string name="unknown_words_all_help">n+∞ משמיע את כל המשפטים, יהיו המילים בהם אשר יהיו.</string>
 </resources>

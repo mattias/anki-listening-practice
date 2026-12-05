@@ -335,4 +335,11 @@
     <string name="add_translation_help">Υπότιτλοι σε άλλη γλώσσα, που εμφανίζονται ως μετάφραση κάθε γραμμής.</string>
     <string name="translation_added">Προστέθηκαν μεταφράσεις (%1$s) σε %2$d από %3$d γραμμές.</string>
     <string name="translation_no_match">Καμία γραμμή υποτίτλων δεν ταίριαξε με τις γραμμές αυτού του αρχείου. Ελέγξτε ότι είναι για το ίδιο βίντεο.</string>
+    <string name="whole_file">Όλο το αρχείο</string>
+    <string name="whole_file_listen">Άκου όλο το αρχείο</string>
+    <string name="whole_file_back">Πίσω στις προτάσεις</string>
+    <string name="whole_line_n_of_m">Γραμμή %1$d από %2$d</string>
+    <string name="whole_previous_line">Προηγούμενη γραμμή</string>
+    <string name="whole_next_line">Επόμενη γραμμή</string>
+    <string name="unknown_words_all_help">Το n+∞ παίζει όλες τις προτάσεις, όποιες λέξεις κι αν έχουν.</string>
 </resources>

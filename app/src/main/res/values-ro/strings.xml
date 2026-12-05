@@ -335,4 +335,11 @@
     <string name="add_translation_help">Subtitrări în altă limbă, afișate ca traducere a fiecărei linii.</string>
     <string name="translation_added">Au fost adăugate traduceri (%1$s) la %2$d din %3$d linii.</string>
     <string name="translation_no_match">Nicio linie de subtitrare nu s-a potrivit cu liniile acestui fișier. Verifică dacă sunt pentru același videoclip.</string>
+    <string name="whole_file">Tot fișierul</string>
+    <string name="whole_file_listen">Ascultă tot fișierul</string>
+    <string name="whole_file_back">Înapoi la propoziții</string>
+    <string name="whole_line_n_of_m">Rândul %1$d din %2$d</string>
+    <string name="whole_previous_line">Rândul anterior</string>
+    <string name="whole_next_line">Rândul următor</string>
+    <string name="unknown_words_all_help">n+∞ redă toate propozițiile, indiferent de cuvintele lor.</string>
 </resources>

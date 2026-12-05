@@ -335,4 +335,11 @@
     <string name="add_translation_help">別の言語の字幕で、各行の翻訳として表示されます。</string>
     <string name="translation_added">%1$sの翻訳を%3$d行中%2$d行に追加しました。</string>
     <string name="translation_no_match">字幕の行がこのファイルの行と一致しませんでした。同じ動画の字幕か確認してください。</string>
+    <string name="whole_file">ファイル全体</string>
+    <string name="whole_file_listen">ファイル全体を聞く</string>
+    <string name="whole_file_back">文に戻る</string>
+    <string name="whole_line_n_of_m">%2$d 行中 %1$d 行目</string>
+    <string name="whole_previous_line">前の行</string>
+    <string name="whole_next_line">次の行</string>
+    <string name="unknown_words_all_help">n+∞ は単語に関係なくすべての文を再生します。</string>
 </resources>

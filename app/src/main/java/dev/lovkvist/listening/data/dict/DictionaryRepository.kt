@@ -79,12 +79,34 @@ class DictionaryRepository @Inject constructor(@ApplicationContext private val c
     /** Installs and updates that are running or failed, by source id or file name. */
     val progress: StateFlow<Map<String, InstallProgress>> = _progress.asStateFlow()
 
-    init {
-        scope.launch {
-            // An import cut short (app killed) left a dictionary that never got ready.
-            val unfinished = query("SELECT id FROM dictionary WHERE ready = 0") { it.getLong(0) }
-            unfinished.forEach(db::delete)
-            refresh()
+    /** One update check at a time: the daily one and the button would otherwise both install the same new revision. */
+    private val updateLock = Mutex()
+
+    /**
+     * Tidies up before anything is installed: imports and removals cut short (app killed), and copies of one
+     * dictionary. Earlier versions could leave the old copy behind at an update, and some phones gathered dozens.
+     */
+    private val startup = scope.launch {
+        refresh()
+        writeLock.withLock {
+            val duplicates = query("SELECT id, source_id, index_url FROM dictionary WHERE ready = 1 ORDER BY id DESC") { c ->
+                c.getLong(0) to (c.getString(1) ?: c.getString(2))
+            }.filter { it.second != null }.groupBy({ it.second }, { it.first }).values.flatMap { it.drop(1) }
+            if (duplicates.isNotEmpty()) {
+                db.writableDatabase.execSQL("UPDATE dictionary SET ready = -1 WHERE id IN (${duplicates.joinToString(",")})")
+                refresh()
+            }
+            try {
+                // Also a cleanup that an earlier start began and didn't finish (the app was closed).
+                val removing = query("SELECT COUNT(*) FROM dictionary WHERE ready != 1") { it.getInt(0) }.first()
+                db.purgeUnready()
+                db.createDictIndexes()
+                val compacted = removing > 0 && db.compactIfWasteful()
+                if (removing > 0) android.util.Log.i("Dictionaries", "Removed $removing unfinished or duplicate dictionaries; compacted: $compacted")
+            } catch (e: Exception) {
+                // Out of space, for instance; lookups work all the same, and the next start tries again.
+                android.util.Log.w("Dictionaries", "Tidying up failed", e)
+            }
         }
     }
 
@@ -155,6 +177,11 @@ class DictionaryRepository @Inject constructor(@ApplicationContext private val c
      * every updatable one, not just those with automatic updates on. Returns how many updated.
      */
     suspend fun checkForUpdates(all: Boolean = false): Int = withContext(Dispatchers.IO) {
+        startup.join()
+        updateLock.withLock { checkForUpdatesNow(all) }
+    }
+
+    private suspend fun checkForUpdatesNow(all: Boolean): Int {
         var updated = 0
         for (d in loadInstalled().filter { it.updatable && (all || it.autoUpdate) }) {
             val row = query("SELECT index_url, download_url, role FROM dictionary WHERE id = ${d.id}") {
@@ -183,7 +210,7 @@ class DictionaryRepository @Inject constructor(@ApplicationContext private val c
             }
         }
         refresh()
-        updated
+        return updated
     }
 
     /**
@@ -271,6 +298,7 @@ class DictionaryRepository @Inject constructor(@ApplicationContext private val c
     }
 
     private suspend fun runInstall(key: String, name: String, block: suspend () -> Unit) {
+        startup.join()
         try {
             writeLock.withLock { block() }
             _progress.update { it - key }
@@ -304,7 +332,7 @@ class DictionaryRepository @Inject constructor(@ApplicationContext private val c
             },
         )
         val writer = db.Writer(id)
-        try {
+        val index = try {
             val index = YomitanReader.read(input, writer) { n ->
                 if (n % 2000 == 0) _progress.update { it + (key to (it[key] ?: InstallProgress(key)).copy(entries = n)) }
             }
@@ -323,12 +351,18 @@ class DictionaryRepository @Inject constructor(@ApplicationContext private val c
                     put("ready", 1)
                 },
             )
-            if (replacing != null) db.delete(replacing)
+            index
         } catch (e: Exception) {
             runCatching { writer.finish(success = false) }
             db.delete(id)
             throw e
         }
+        // The new one is ready: the copy it replaces goes, and any other copy of the same dictionary with it.
+        val others = query(
+            "SELECT id FROM dictionary WHERE id != $id AND (id = ${replacing ?: -1} OR source_id = ? OR index_url = ?)",
+            arrayOf(sourceId ?: "\u0000", index.indexUrl ?: "\u0000"),
+        ) { it.getLong(0) }
+        others.forEach(db::delete)
     }
 
     private fun download(url: String, key: String): File {

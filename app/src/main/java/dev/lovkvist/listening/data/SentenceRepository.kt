@@ -139,10 +139,12 @@ class SentenceRepository @Inject constructor(
             return@withLock list.firstOrNull { it.id != afterId && eligible(it) } ?: list.firstOrNull { it.id == afterId && eligible(it) }
         }
         val tokenizer = tokenizers.forLanguage(language)
-        val known = knownSet(language, tokenizer)
-        if (known.isEmpty()) return@withLock null
-        val blocked = dao.excludedIds(System.currentTimeMillis()).toHashSet()
         val maxUnknown = current.maxUnknownWords
+        // n+∞ takes every sentence, so it needs no known words.
+        val all = maxUnknown == SettingsRepository.ALL_WORDS
+        val known = if (all) emptySet() else knownSet(language, tokenizer)
+        if (known.isEmpty() && !all) return@withLock null
+        val blocked = dao.excludedIds(System.currentTimeMillis()).toHashSet()
         // Japanese only: sentences where the chosen sound phenomenon can be heard.
         val wanted = if (language == Language.JAPANESE) Phenomenon.entries.firstOrNull { it.id == current.soundFilter } else null
 
@@ -156,7 +158,7 @@ class SentenceRepository @Inject constructor(
                     SoundPhenomena.phenomena(japanese.morphs(s.text.replace("\n", " ")))
                 }
             fun eligible(s: Sentence) =
-                s.id !in blocked && unknownWords(s)?.let { it <= maxUnknown } == true && hasPhenomenon(s)
+                s.id !in blocked && (all || unknownWords(s)?.let { it <= maxUnknown } == true) && hasPhenomenon(s)
 
             list.drop(start).firstOrNull { it.id != afterId && eligible(it) }?.let { return@withContext it }
             // Reached the end: Anki cards get a new random order, a video starts over.

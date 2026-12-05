@@ -335,4 +335,11 @@
     <string name="add_translation_help">Phụ đề ngôn ngữ khác, hiển thị làm bản dịch của từng dòng.</string>
     <string name="translation_added">Đã thêm bản dịch %1$s cho %2$d trên %3$d dòng.</string>
     <string name="translation_no_match">Không dòng phụ đề nào khớp với các dòng của tệp này. Hãy kiểm tra xem chúng có cùng video không.</string>
+    <string name="whole_file">Cả tệp</string>
+    <string name="whole_file_listen">Nghe cả tệp</string>
+    <string name="whole_file_back">Quay lại các câu</string>
+    <string name="whole_line_n_of_m">Dòng %1$d / %2$d</string>
+    <string name="whole_previous_line">Dòng trước</string>
+    <string name="whole_next_line">Dòng sau</string>
+    <string name="unknown_words_all_help">n+∞ phát mọi câu, bất kể có những từ nào.</string>
 </resources>

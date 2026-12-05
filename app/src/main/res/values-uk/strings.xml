@@ -335,4 +335,11 @@
     <string name="add_translation_help">Субтитри іншою мовою, які показуються як переклад кожного рядка.</string>
     <string name="translation_added">Переклади (%1$s) додано до %2$d з %3$d рядків.</string>
     <string name="translation_no_match">Жоден рядок субтитрів не збігся з рядками цього файлу. Перевірте, що вони від того самого відео.</string>
+    <string name="whole_file">Увесь файл</string>
+    <string name="whole_file_listen">Прослухати весь файл</string>
+    <string name="whole_file_back">Назад до речень</string>
+    <string name="whole_line_n_of_m">Рядок %1$d з %2$d</string>
+    <string name="whole_previous_line">Попередній рядок</string>
+    <string name="whole_next_line">Наступний рядок</string>
+    <string name="unknown_words_all_help">n+∞ відтворює всі речення, хай які в них слова.</string>
 </resources>

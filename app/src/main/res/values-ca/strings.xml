@@ -335,4 +335,11 @@
     <string name="add_translation_help">Subtítols en un altre idioma, mostrats com a traducció de cada línia.</string>
     <string name="translation_added">S’han afegit traduccions en %1$s a %2$d de %3$d línies.</string>
     <string name="translation_no_match">Cap línia dels subtítols coincideix amb les d’aquest fitxer. Comprova que siguin del mateix vídeo.</string>
+    <string name="whole_file">Tot el fitxer</string>
+    <string name="whole_file_listen">Escolta tot el fitxer</string>
+    <string name="whole_file_back">Torna a les frases</string>
+    <string name="whole_line_n_of_m">Línia %1$d de %2$d</string>
+    <string name="whole_previous_line">Línia anterior</string>
+    <string name="whole_next_line">Línia següent</string>
+    <string name="unknown_words_all_help">n+∞ reprodueix totes les frases, siguin quines siguin les seves paraules.</string>
 </resources>

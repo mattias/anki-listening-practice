@@ -335,4 +335,11 @@
     <string name="add_translation_help">Ondertitels in een andere taal, getoond als vertaling van elke regel.</string>
     <string name="translation_added">%1$s-vertalingen toegevoegd aan %2$d van %3$d regels.</string>
     <string name="translation_no_match">Geen enkele ondertitelregel kwam overeen met de regels van dit bestand. Controleer of ze bij dezelfde video horen.</string>
+    <string name="whole_file">Hele bestand</string>
+    <string name="whole_file_listen">Luister naar het hele bestand</string>
+    <string name="whole_file_back">Terug naar de zinnen</string>
+    <string name="whole_line_n_of_m">Regel %1$d van %2$d</string>
+    <string name="whole_previous_line">Vorige regel</string>
+    <string name="whole_next_line">Volgende regel</string>
+    <string name="unknown_words_all_help">n+∞ speelt alle zinnen, welke woorden er ook in staan.</string>
 </resources>

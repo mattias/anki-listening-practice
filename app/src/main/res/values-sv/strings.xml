@@ -335,4 +335,11 @@
     <string name="add_translation_help">Undertexter på ett annat språk, som visas som översättning av varje rad.</string>
     <string name="translation_added">Lade till %1$s-översättningar för %2$d av %3$d rader.</string>
     <string name="translation_no_match">Ingen av undertextraderna passade filens rader. Kontrollera att de hör till samma video.</string>
+    <string name="whole_file">Hela filen</string>
+    <string name="whole_file_listen">Lyssna på hela filen</string>
+    <string name="whole_file_back">Tillbaka till meningarna</string>
+    <string name="whole_line_n_of_m">Rad %1$d av %2$d</string>
+    <string name="whole_previous_line">Föregående rad</string>
+    <string name="whole_next_line">Nästa rad</string>
+    <string name="unknown_words_all_help">n+∞ spelar alla meningar, vilka ord de än har.</string>
 </resources>

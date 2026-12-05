@@ -43,7 +43,7 @@ data class Settings(
     val theme: String,
     /** Light or dark for Material You. */
     val darkMode: DarkMode,
-    /** Unknown words a sentence may have and still be practiced: 0 (n+0) to [MAX_UNKNOWN_WORDS]. */
+    /** Unknown words a sentence may have and still be practiced: 0 (n+0) to [MAX_UNKNOWN_WORDS], or [ALL_WORDS] (n+∞: every sentence). */
     val maxUnknownWords: Int,
     /** After the plays set by [autoClearAfter]: skip the sentence instead of marking it Crystal Clear. */
     val autoAdvanceSkip: Boolean,
@@ -126,7 +126,7 @@ class SettingsRepository @Inject constructor(
             },
             theme = prefs[Keys.theme]?.takeIf { Palette.byId(it) != null } ?: Palette.MATERIAL_YOU,
             darkMode = prefs[Keys.darkMode]?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() } ?: DarkMode.SYSTEM,
-            maxUnknownWords = (prefs[Keys.maxUnknownWords] ?: 0).coerceIn(0, MAX_UNKNOWN_WORDS),
+            maxUnknownWords = unknownLimit(prefs[Keys.maxUnknownWords] ?: 0),
             autoAdvanceSkip = prefs[Keys.autoAdvanceSkip] ?: false,
             playPattern = prefs[Keys.playPattern] ?: "",
             patternOn = prefs[Keys.patternOn] ?: false,
@@ -223,7 +223,7 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setDarkMode(mode: DarkMode) = context.dataStore.edit { it[Keys.darkMode] = mode.name }
 
-    suspend fun setMaxUnknownWords(n: Int) = context.dataStore.edit { it[Keys.maxUnknownWords] = n.coerceIn(0, MAX_UNKNOWN_WORDS) }
+    suspend fun setMaxUnknownWords(n: Int) = context.dataStore.edit { it[Keys.maxUnknownWords] = unknownLimit(n) }
 
     suspend fun setAutoAdvanceSkip(skip: Boolean) = context.dataStore.edit { it[Keys.autoAdvanceSkip] = skip }
 
@@ -236,5 +236,9 @@ class SettingsRepository @Inject constructor(
     companion object {
         private const val OFF = "off"
         const val MAX_UNKNOWN_WORDS = 5
+        /** n+∞: every sentence, whatever its words. */
+        const val ALL_WORDS = Int.MAX_VALUE
+
+        private fun unknownLimit(n: Int) = if (n == ALL_WORDS) ALL_WORDS else n.coerceIn(0, MAX_UNKNOWN_WORDS)
     }
 }

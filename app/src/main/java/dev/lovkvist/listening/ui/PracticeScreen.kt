@@ -162,7 +162,18 @@ fun PracticeScreen(practice: PracticeController, onOpenSettings: () -> Unit) {
                     Text(s.text, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = practice::rebuild) { Text(stringResource(R.string.retry)) }
+                    // Every sentence done for now: the whole file can still be heard, as a last check.
+                    if (canChain) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = practice::playWhole) {
+                            Icon(painterResource(R.drawable.ic_headphones), contentDescription = null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.whole_file_listen))
+                        }
+                    }
                 }
+
+                is PracticeState.Whole -> WholeFile(s, playing, practice, onWord = { tapped = it }) { showPlayback = true }
 
                 is PracticeState.Ready -> {
                     Column(
@@ -208,6 +219,7 @@ fun PracticeScreen(practice: PracticeController, onOpenSettings: () -> Unit) {
                             onExtend = practice::extendChain,
                             onShrink = practice::shrinkChain,
                             onMove = practice::moveChain,
+                            onWhole = practice::playWhole,
                         )
                         Spacer(Modifier.height(4.dp))
                     }
@@ -551,6 +563,7 @@ private fun ChainBar(
     onExtend: () -> Unit,
     onShrink: () -> Unit,
     onMove: (Int) -> Unit,
+    onWhole: () -> Unit,
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         FlowRow(
@@ -565,6 +578,7 @@ private fun ChainBar(
                     label = { Text(stringResource(R.string.chain)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_link), contentDescription = null, Modifier.size(18.dp)) },
                 )
+                WholeFileChip(onWhole)
             } else {
                 // How many lines the chain has; not a button.
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
@@ -582,9 +596,21 @@ private fun ChainBar(
                 IconButton(onClick = { onToggle(false) }) {
                     Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.chain_off))
                 }
+                WholeFileChip(onWhole)
             }
         }
     }
+}
+
+/** Plays the whole file once through, from anywhere in practice. */
+@Composable
+private fun WholeFileChip(onClick: () -> Unit) {
+    FilterChip(
+        selected = false,
+        onClick = onClick,
+        label = { Text(stringResource(R.string.whole_file)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_headphones), contentDescription = null, Modifier.size(18.dp)) },
+    )
 }
 
 @Composable
@@ -595,6 +621,67 @@ private fun ChainButton(label: String, @StringRes description: Int, onClick: () 
         contentPadding = PaddingValues(horizontal = 4.dp),
         modifier = Modifier.defaultMinSize(minWidth = 44.dp).semantics { contentDescription = text },
     ) { Text(label, style = MaterialTheme.typography.titleMedium) }
+}
+
+/**
+ * The whole file playing once through: the line being heard (its text shown, words tappable), steps to the
+ * line before or after, and the way back to practicing sentences.
+ */
+@Composable
+private fun ColumnScope.WholeFile(
+    s: PracticeState.Whole,
+    playing: Boolean,
+    practice: PracticeController,
+    onWord: (TappableWord) -> Unit,
+    onPlayback: () -> Unit,
+) {
+    val language by practice.language.collectAsStateWithLifecycle()
+    val playingSpeed by practice.playingSpeed.collectAsStateWithLifecycle()
+    val delayMs by practice.delayMs.collectAsStateWithLifecycle()
+    Column(
+        Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Spacer(Modifier.height(16.dp))
+        // The ring fills over the whole file.
+        PlayRing(playing, 0, 0, practice.player::clipProgress, practice::togglePlay)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.whole_line_n_of_m, s.index + 1, s.lines.size),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(16.dp))
+        key(s.current.id) {
+            SentenceCard(s.current, s.words, language, s.showText, practice::toggleText, onWord)
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides if (language.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            ChainButton(if (language.rightToLeft) "⟩" else "⟨", R.string.whole_previous_line) { practice.stepWhole(-1) }
+            ChainButton(if (language.rightToLeft) "⟨" else "⟩", R.string.whole_next_line) { practice.stepWhole(1) }
+        }
+    }
+    Spacer(Modifier.height(4.dp))
+    PlaybackChips(playingSpeed, delayMs, 0, onPlayback)
+    Spacer(Modifier.height(12.dp))
+    FilledTonalButton(
+        onClick = practice::exitWhole,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = null, Modifier.size(20.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.whole_file_back), fontSize = 16.sp)
+    }
+    Spacer(Modifier.height(12.dp))
 }
 
 /** Time left on the sleep timer, ticking each second; a tap opens the playback settings. */

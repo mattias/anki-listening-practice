@@ -335,4 +335,11 @@
     <string name="add_translation_help">Undertekster på et annet språk, vist som oversettelse av hver linje.</string>
     <string name="translation_added">La til %1$s-oversettelser for %2$d av %3$d linjer.</string>
     <string name="translation_no_match">Ingen av undertekstlinjene passet til linjene i denne filen. Sjekk at de hører til samme video.</string>
+    <string name="whole_file">Hele filen</string>
+    <string name="whole_file_listen">Lytt til hele filen</string>
+    <string name="whole_file_back">Tilbake til setningene</string>
+    <string name="whole_line_n_of_m">Linje %1$d av %2$d</string>
+    <string name="whole_previous_line">Forrige linje</string>
+    <string name="whole_next_line">Neste linje</string>
+    <string name="unknown_words_all_help">n+∞ spiller alle setninger, uansett hvilke ord de har.</string>
 </resources>

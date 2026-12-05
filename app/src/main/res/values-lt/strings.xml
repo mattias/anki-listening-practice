@@ -335,4 +335,11 @@
     <string name="add_translation_help">Subtitrai kita kalba, rodomi kaip kiekvienos eilutės vertimas.</string>
     <string name="translation_added">Pridėti vertimai (%1$s) %2$d iš %3$d eilučių.</string>
     <string name="translation_no_match">Nė viena subtitrų eilutė neatitiko šio failo eilučių. Patikrinkite, ar jie to paties vaizdo įrašo.</string>
+    <string name="whole_file">Visas failas</string>
+    <string name="whole_file_listen">Klausyti viso failo</string>
+    <string name="whole_file_back">Atgal prie sakinių</string>
+    <string name="whole_line_n_of_m">%1$d eilutė iš %2$d</string>
+    <string name="whole_previous_line">Ankstesnė eilutė</string>
+    <string name="whole_next_line">Kita eilutė</string>
+    <string name="unknown_words_all_help">n+∞ groja visus sakinius, nesvarbu, kokie juose žodžiai.</string>
 </resources>

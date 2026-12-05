@@ -335,4 +335,11 @@
     <string name="add_translation_help">Subtitel dalam bahasa lain, ditampilkan sebagai terjemahan tiap baris.</string>
     <string name="translation_added">Menambahkan terjemahan %1$s ke %2$d dari %3$d baris.</string>
     <string name="translation_no_match">Tidak ada baris subtitel yang cocok dengan baris file ini. Periksa apakah subtitel itu untuk video yang sama.</string>
+    <string name="whole_file">Seluruh file</string>
+    <string name="whole_file_listen">Dengarkan seluruh file</string>
+    <string name="whole_file_back">Kembali ke kalimat</string>
+    <string name="whole_line_n_of_m">Baris %1$d dari %2$d</string>
+    <string name="whole_previous_line">Baris sebelumnya</string>
+    <string name="whole_next_line">Baris berikutnya</string>
+    <string name="unknown_words_all_help">n+∞ memutar semua kalimat, apa pun katanya.</string>
 </resources>

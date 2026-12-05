@@ -15,6 +15,11 @@ import java.util.zip.Inflater
  * is a few hundred MB as JSON.
  */
 class DictionaryDatabase(context: Context) : SQLiteOpenHelper(context, "dictionaries.db", null, 1) {
+    init {
+        // Lookups read while an import or update writes: without WAL they waited for its whole transaction.
+        setWriteAheadLoggingEnabled(true)
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE dictionary (
@@ -50,21 +55,62 @@ class DictionaryDatabase(context: Context) : SQLiteOpenHelper(context, "dictiona
         )
         db.execSQL("CREATE INDEX kanji_character ON kanji (character)")
         db.execSQL("CREATE TABLE tag (dict INTEGER NOT NULL, name TEXT NOT NULL, category TEXT, ord INTEGER, notes TEXT)")
+        createDictIndexes(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
 
-    /** Removes a dictionary and everything in it. */
+    /**
+     * Indexes on each table's dictionary, so a dictionary's rows can be removed without reading the whole table.
+     * Databases from before 0.12.3 lack them; they're added at startup, once the duplicates are gone.
+     */
+    fun createDictIndexes(db: SQLiteDatabase = writableDatabase) {
+        for (table in TABLES) db.execSQL("CREATE INDEX IF NOT EXISTS ${table}_dict ON $table (dict)")
+    }
+
+    /**
+     * Removes a dictionary and everything in it. It's hidden from lookups at once (ready -1); its rows go after,
+     * a statement at a time, so lookups never wait long. A removal cut short is finished by [purgeUnready].
+     */
     fun delete(id: Long) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
-            for (table in listOf("term", "term_meta", "kanji", "tag")) db.delete(table, "dict = ?", arrayOf(id.toString()))
-            db.delete("dictionary", "id = ?", arrayOf(id.toString()))
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
+        db.update("dictionary", ContentValues().apply { put("ready", -1) }, "id = ?", arrayOf(id.toString()))
+        for (table in TABLES) db.delete(table, "dict = ?", arrayOf(id.toString()))
+        db.delete("dictionary", "id = ?", arrayOf(id.toString()))
+    }
+
+    /**
+     * Removes every dictionary that isn't ready (imports cut short, removals cut short, duplicates marked -1) and
+     * their rows. Goes through each table in stretches of row ids, so it needs no index and the write-ahead log
+     * stays small even when most of the table goes.
+     */
+    fun purgeUnready() {
+        val db = writableDatabase
+        val ids = db.rawQuery("SELECT id FROM dictionary WHERE ready != 1", null).use { c ->
+            buildList { while (c.moveToNext()) add(c.getLong(0)) }
         }
+        if (ids.isEmpty()) return
+        val list = ids.joinToString(",")
+        for (table in TABLES) {
+            val max = db.rawQuery("SELECT MAX(rowid) FROM $table", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+            var from = 0L
+            while (from <= max) {
+                db.execSQL("DELETE FROM $table WHERE rowid BETWEEN $from AND ${from + PURGE_STRETCH - 1} AND dict IN ($list)")
+                from += PURGE_STRETCH
+            }
+        }
+        db.execSQL("DELETE FROM dictionary WHERE id IN ($list)")
+    }
+
+    /** Gives the space of removed dictionaries back to the phone when it's more than a quarter of the file; true if it did. */
+    fun compactIfWasteful(): Boolean {
+        val db = writableDatabase
+        fun pragma(name: String) = db.rawQuery("PRAGMA $name", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+        val pages = pragma("page_count")
+        val free = pragma("freelist_count")
+        if (pages == 0L || free * 4 <= pages) return false
+        db.execSQL("VACUUM")
+        return true
     }
 
     /** Writes a dictionary's entries as they're read, committing every few thousand. */
@@ -162,6 +208,8 @@ class DictionaryDatabase(context: Context) : SQLiteOpenHelper(context, "dictiona
 
     companion object {
         private const val BATCH = 5000
+        private const val PURGE_STRETCH = 200_000L
+        private val TABLES = listOf("term", "term_meta", "kanji", "tag")
 
         fun deflate(text: String): ByteArray {
             val deflater = Deflater(Deflater.BEST_SPEED)

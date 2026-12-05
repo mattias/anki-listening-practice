@@ -346,4 +346,11 @@
     <string name="add_translation_help">Subtitles in another language, shown as the translation of each line.</string>
     <string name="translation_added">Added %1$s translations to %2$d of %3$d lines.</string>
     <string name="translation_no_match">None of the subtitle lines matched this file\'s lines. Check that they are for the same video.</string>
+    <string name="whole_file">Whole file</string>
+    <string name="whole_file_listen">Listen to the whole file</string>
+    <string name="whole_file_back">Back to sentences</string>
+    <string name="whole_line_n_of_m">Line %1$d of %2$d</string>
+    <string name="whole_previous_line">Previous line</string>
+    <string name="whole_next_line">Next line</string>
+    <string name="unknown_words_all_help">n+∞ plays every sentence, whatever its words.</string>
 </resources>

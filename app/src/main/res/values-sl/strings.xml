@@ -335,4 +335,11 @@
     <string name="add_translation_help">Podnapisi v drugem jeziku, prikazani kot prevod vsake vrstice.</string>
     <string name="translation_added">Dodani prevodi (%1$s) za %2$d od %3$d vrstic.</string>
     <string name="translation_no_match">Nobena vrstica podnapisov se ni ujemala z vrsticami te datoteke. Preverite, ali so za isti video.</string>
+    <string name="whole_file">Celotna datoteka</string>
+    <string name="whole_file_listen">Poslušaj celotno datoteko</string>
+    <string name="whole_file_back">Nazaj na stavke</string>
+    <string name="whole_line_n_of_m">Vrstica %1$d od %2$d</string>
+    <string name="whole_previous_line">Prejšnja vrstica</string>
+    <string name="whole_next_line">Naslednja vrstica</string>
+    <string name="unknown_words_all_help">n+∞ predvaja vse stavke, ne glede na besede v njih.</string>
 </resources>

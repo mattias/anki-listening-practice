@@ -335,4 +335,11 @@
     <string name="add_translation_help">คำบรรยายภาษาอื่น ที่แสดงเป็นคำแปลของแต่ละบรรทัด</string>
     <string name="translation_added">เพิ่มคำแปล%1$s ให้ %2$d จาก %3$d บรรทัดแล้ว</string>
     <string name="translation_no_match">ไม่มีบรรทัดคำบรรยายใดตรงกับบรรทัดของไฟล์นี้ ตรวจสอบว่าเป็นของวิดีโอเดียวกัน</string>
+    <string name="whole_file">ทั้งไฟล์</string>
+    <string name="whole_file_listen">ฟังทั้งไฟล์</string>
+    <string name="whole_file_back">กลับไปที่ประโยค</string>
+    <string name="whole_line_n_of_m">บรรทัด %1$d จาก %2$d</string>
+    <string name="whole_previous_line">บรรทัดก่อนหน้า</string>
+    <string name="whole_next_line">บรรทัดถัดไป</string>
+    <string name="unknown_words_all_help">n+∞ เล่นทุกประโยค ไม่ว่าจะมีคำอะไร</string>
 </resources>

@@ -335,4 +335,11 @@
     <string name="add_translation_help">Mga subtitle sa ibang wika, ipinapakita bilang pagsasalin ng bawat linya.</string>
     <string name="translation_added">Nagdagdag ng mga pagsasalin sa %1$s sa %2$d sa %3$d linya.</string>
     <string name="translation_no_match">Walang linya ng subtitle ang tumugma sa mga linya ng file na ito. Tiyaking para sa parehong video ang mga ito.</string>
+    <string name="whole_file">Buong file</string>
+    <string name="whole_file_listen">Pakinggan ang buong file</string>
+    <string name="whole_file_back">Bumalik sa mga pangungusap</string>
+    <string name="whole_line_n_of_m">Linya %1$d ng %2$d</string>
+    <string name="whole_previous_line">Nakaraang linya</string>
+    <string name="whole_next_line">Susunod na linya</string>
+    <string name="unknown_words_all_help">Ang n+∞ ay nagpe-play ng bawat pangungusap, anuman ang mga salita nito.</string>
 </resources>

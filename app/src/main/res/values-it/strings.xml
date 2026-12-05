@@ -335,4 +335,11 @@
     <string name="add_translation_help">Sottotitoli in un’altra lingua, mostrati come traduzione di ogni riga.</string>
     <string name="translation_added">Aggiunte traduzioni in %1$s a %2$d righe su %3$d.</string>
     <string name="translation_no_match">Nessuna riga dei sottotitoli corrisponde alle righe di questo file. Controlla che siano dello stesso video.</string>
+    <string name="whole_file">File intero</string>
+    <string name="whole_file_listen">Ascolta tutto il file</string>
+    <string name="whole_file_back">Torna alle frasi</string>
+    <string name="whole_line_n_of_m">Riga %1$d di %2$d</string>
+    <string name="whole_previous_line">Riga precedente</string>
+    <string name="whole_next_line">Riga successiva</string>
+    <string name="unknown_words_all_help">n+∞ riproduce tutte le frasi, qualunque siano le loro parole.</string>
 </resources>

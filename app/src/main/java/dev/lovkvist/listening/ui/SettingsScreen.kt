@@ -245,7 +245,11 @@ fun SettingsScreen(vm: SettingsViewModel, updateVm: UpdateViewModel, onBack: () 
                         NavRow(
                             R.drawable.ic_abc,
                             stringResource(R.string.known_words),
-                            if (s.maxUnknownWords > 0) "$known · n+${s.maxUnknownWords}" else known,
+                            when (s.maxUnknownWords) {
+                                0 -> known
+                                SettingsRepository.ALL_WORDS -> "$known · n+∞"
+                                else -> "$known · n+${s.maxUnknownWords}"
+                            },
                         ) {
                             page = Page.KNOWN
                         }
@@ -326,12 +330,13 @@ fun SettingsScreen(vm: SettingsViewModel, updateVm: UpdateViewModel, onBack: () 
                     HorizontalDivider()
                     Text(stringResource(R.string.unknown_words), style = MaterialTheme.typography.titleMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (n in 0..SettingsRepository.MAX_UNKNOWN_WORDS) {
-                            FilterChip(selected = s.maxUnknownWords == n, onClick = { vm.setMaxUnknownWords(n) }, label = { Text("n+$n") })
+                        for (n in (0..SettingsRepository.MAX_UNKNOWN_WORDS) + SettingsRepository.ALL_WORDS) {
+                            val label = if (n == SettingsRepository.ALL_WORDS) "n+∞" else "n+$n"
+                            FilterChip(selected = s.maxUnknownWords == n, onClick = { vm.setMaxUnknownWords(n) }, label = { Text(label) })
                         }
                     }
                     Text(
-                        stringResource(R.string.unknown_words_help),
+                        stringResource(R.string.unknown_words_help) + " " + stringResource(R.string.unknown_words_all_help),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

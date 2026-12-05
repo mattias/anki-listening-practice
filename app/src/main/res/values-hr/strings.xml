@@ -335,4 +335,11 @@
     <string name="add_translation_help">Titlovi na drugom jeziku, prikazani kao prijevod svakog retka.</string>
     <string name="translation_added">Dodani prijevodi (%1$s) za %2$d od %3$d redaka.</string>
     <string name="translation_no_match">Nijedan redak titlova nije odgovarao recima ove datoteke. Provjerite jesu li za isti video.</string>
+    <string name="whole_file">Cijela datoteka</string>
+    <string name="whole_file_listen">Poslušaj cijelu datoteku</string>
+    <string name="whole_file_back">Natrag na rečenice</string>
+    <string name="whole_line_n_of_m">Redak %1$d od %2$d</string>
+    <string name="whole_previous_line">Prethodni redak</string>
+    <string name="whole_next_line">Sljedeći redak</string>
+    <string name="unknown_words_all_help">n+∞ reproducira sve rečenice, bez obzira na riječi u njima.</string>
 </resources>

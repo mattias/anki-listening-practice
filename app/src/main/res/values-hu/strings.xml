@@ -335,4 +335,11 @@
     <string name="add_translation_help">Másik nyelvű felirat, amely minden sor fordításaként jelenik meg.</string>
     <string name="translation_added">%1$s fordítás hozzáadva %3$d sorból %2$d sorhoz.</string>
     <string name="translation_no_match">Egyik feliratsor sem egyezett a fájl soraival. Ellenőrizd, hogy ugyanahhoz a videóhoz tartoznak-e.</string>
+    <string name="whole_file">Teljes fájl</string>
+    <string name="whole_file_listen">A teljes fájl meghallgatása</string>
+    <string name="whole_file_back">Vissza a mondatokhoz</string>
+    <string name="whole_line_n_of_m">%1$d. sor / %2$d</string>
+    <string name="whole_previous_line">Előző sor</string>
+    <string name="whole_next_line">Következő sor</string>
+    <string name="unknown_words_all_help">Az n+∞ minden mondatot lejátszik, bármilyen szavak is vannak benne.</string>
 </resources>

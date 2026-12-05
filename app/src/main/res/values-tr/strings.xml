@@ -335,4 +335,11 @@
     <string name="add_translation_help">Başka bir dildeki altyazı, her satırın çevirisi olarak gösterilir.</string>
     <string name="translation_added">%1$s çevirileri %3$d satırın %2$d tanesine eklendi.</string>
     <string name="translation_no_match">Hiçbir altyazı satırı bu dosyanın satırlarıyla eşleşmedi. Aynı videoya ait olduklarını kontrol edin.</string>
+    <string name="whole_file">Dosyanın tamamı</string>
+    <string name="whole_file_listen">Dosyanın tamamını dinle</string>
+    <string name="whole_file_back">Cümlelere dön</string>
+    <string name="whole_line_n_of_m">Satır %1$d / %2$d</string>
+    <string name="whole_previous_line">Önceki satır</string>
+    <string name="whole_next_line">Sonraki satır</string>
+    <string name="unknown_words_all_help">n+∞ kelimeleri ne olursa olsun tüm cümleleri oynatır.</string>
 </resources>
